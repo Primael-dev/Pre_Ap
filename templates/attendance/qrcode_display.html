@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code du jour — Présence App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b9ede;
+            --primary-light: #e8f4fd;
+            --text: #2d3748;
+            --muted: #718096;
+            --border: #e2e8f0;
+            --bg: #f0f2f5;
+            --surface: #ffffff;
+            --shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 2rem;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 12px rgba(59,158,222,0.4);
+        }
+
+        .logo-text {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 420px;
+            width: 100%;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 0.3rem;
+        }
+
+        .card-date {
+            font-size: 0.875rem;
+            color: var(--muted);
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+
+        .qr-wrapper {
+            background: white;
+            border-radius: 16px;
+            padding: 1.2rem;
+            border: 2px solid var(--border);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            margin-bottom: 1.5rem;
+        }
+
+        .qr-wrapper img {
+            display: block;
+            width: 260px;
+            height: 260px;
+        }
+
+        .scan-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 0.7rem 1.2rem;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .pulse {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--primary);
+            animation: pulse 1.5s infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(59,158,222,0.5); }
+            70% { box-shadow: 0 0 0 8px rgba(59,158,222,0); }
+            100% { box-shadow: 0 0 0 0 rgba(59,158,222,0); }
+        }
+
+        .divider {
+            width: 100%;
+            height: 1px;
+            background: var(--border);
+            margin: 0.5rem 0 1rem;
+        }
+
+        .footer-info {
+            font-size: 0.78rem;
+            color: var(--muted);
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .back {
+            margin-top: 2rem;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        .back:hover { color: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <div class="logo">
+        <div class="logo-icon">📋</div>
+        <span class="logo-text">Présence App</span>
+    </div>
+
+    <div class="card">
+        <div class="card-title">QR Code du jour</div>
+        <div class="card-date">{{ date }}</div>
+
+        <div class="qr-wrapper">
+            <img src="data:image/png;base64,{{ qr_image }}" alt="QR Code">
+        </div>
+
+        <div class="scan-info">
+            <div class="pulse"></div>
+            Scannez avec votre téléphone pour pointer
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="footer-info">
+            Ce QR code est valide uniquement aujourd'hui.<br>
+            Il se renouvelle automatiquement à minuit.
+        </div>
+    </div>
+
+    <a href="{% url 'dashboard:index' %}" class="back">← Retour au dashboard</a>
+
+</body>
+</html>

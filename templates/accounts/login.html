@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion — Présence App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --primary: #3b9ede;
+            --primary-light: #e8f4fd;
+            --red: #e74c3c;
+            --red-light: #fdf0ef;
+            --text: #2d3748;
+            --muted: #718096;
+            --shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .login-wrapper { width: 100%; max-width: 420px; }
+        .logo { text-align: center; margin-bottom: 2rem; }
+        .logo-icon {
+            width: 60px; height: 60px;
+            background: var(--primary);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem;
+            margin: 0 auto 1rem;
+            box-shadow: 0 4px 15px rgba(59,158,222,0.4);
+        }
+        .logo h1 { font-size: 1.5rem; font-weight: 800; color: var(--text); }
+        .logo p { color: var(--muted); font-size: 0.875rem; margin-top: 0.2rem; }
+        .card { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 2rem; }
+        .card h2 { font-size: 1.2rem; font-weight: 800; color: var(--text); margin-bottom: 1.5rem; }
+        .alert { padding: 0.8rem 1rem; border-radius: 8px; margin-bottom: 1.2rem; font-size: 0.875rem; font-weight: 600; }
+        .alert-error { background: var(--red-light); color: var(--red); }
+        .form-group { margin-bottom: 1.2rem; }
+        label {
+            display: block; font-size: 0.8rem; font-weight: 700;
+            color: var(--muted); text-transform: uppercase;
+            letter-spacing: 0.05em; margin-bottom: 0.4rem;
+        }
+        input {
+            width: 100%; padding: 0.7rem 0.9rem;
+            border-radius: 8px; border: 1.5px solid var(--border);
+            font-family: 'Nunito', sans-serif; font-size: 0.9rem;
+            color: var(--text); background: white;
+            transition: border-color 0.2s; outline: none;
+        }
+        input:focus { border-color: var(--primary); }
+        .password-wrapper { position: relative; }
+        .password-wrapper input { padding-right: 2.8rem; }
+        .toggle-password {
+            position: absolute; right: 0.8rem; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none; cursor: pointer;
+            color: var(--muted); padding: 0;
+            display: flex; align-items: center; justify-content: center;
+            transition: color 0.2s;
+        }
+        .toggle-password:hover { color: var(--primary); }
+        .toggle-password svg { width: 20px; height: 20px; }
+        .btn-submit {
+            width: 100%; padding: 0.75rem; border-radius: 8px;
+            border: none; background: var(--primary); color: white;
+            font-family: 'Nunito', sans-serif; font-weight: 800;
+            font-size: 0.95rem; cursor: pointer; margin-top: 0.5rem;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+        .btn-submit:hover { opacity: 0.9; }
+        .btn-submit:active { transform: scale(0.99); }
+        .divider {
+            display: flex; align-items: center; gap: 1rem;
+            margin: 1.5rem 0; color: var(--muted); font-size: 0.8rem;
+        }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+        .register-link { text-align: center; font-size: 0.875rem; color: var(--muted); }
+        .register-link a { color: var(--primary); font-weight: 700; text-decoration: none; }
+        .register-link a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="login-wrapper">
+    <div class="logo">
+        <div class="logo-icon">📋</div>
+        <h1>Présence App</h1>
+        <p>Gestion de présence en entreprise</p>
+    </div>
+
+    <div class="card">
+        <h2>Connexion</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-error">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <div class="form-group">
+                <label>Adresse email</label>
+                <input type="email" name="email" placeholder="votre@email.com" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label>Mot de passe</label>
+                <div class="password-wrapper">
+                    <input type="password" name="password" id="password" placeholder="••••••••" required>
+                    <button type="button" class="toggle-password" onclick="togglePassword()" id="toggle-btn">
+                        <!-- Oeil ouvert -->
+                        <svg id="icon-eye" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                        <!-- Oeil barré -->
+                        <svg id="icon-eye-off" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="display:none;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Se connecter</button>
+        </form>
+
+        <div class="divider">ou</div>
+
+        <div class="register-link">
+            Pas encore de compte ? <a href="{% url 'accounts:register' %}">S'inscrire</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword() {
+    const input = document.getElementById('password');
+    const eyeOpen = document.getElementById('icon-eye');
+    const eyeOff = document.getElementById('icon-eye-off');
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        eyeOpen.style.display = 'none';
+        eyeOff.style.display = 'block';
+    } else {
+        input.type = 'password';
+        eyeOpen.style.display = 'block';
+        eyeOff.style.display = 'none';
+    }
+}
+</script>
+
+</body>
+</html>

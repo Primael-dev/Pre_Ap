@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pointage — Présence App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --primary: #3b9ede;
+            --primary-light: #e8f4fd;
+            --green: #27ae60;
+            --green-light: #eafaf1;
+            --red: #e74c3c;
+            --red-light: #fdf0ef;
+            --text: #2d3748;
+            --muted: #718096;
+            --shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 2rem;
+        }
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 12px rgba(59,158,222,0.4);
+        }
+        .logo-text { font-size: 1.2rem; font-weight: 800; color: var(--text); }
+
+        .card {
+            background: var(--surface);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: 2.5rem 2rem;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .greeting {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 0.3rem;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.875rem;
+            margin-bottom: 2rem;
+        }
+
+        .gps-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1rem;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .gps-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(59,158,222,0.5); }
+            70% { box-shadow: 0 0 0 6px rgba(59,158,222,0); }
+            100% { box-shadow: 0 0 0 0 rgba(59,158,222,0); }
+        }
+
+        .btn-pointer {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 12px;
+            border: none;
+            background: var(--primary);
+            color: white;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+            margin-bottom: 1rem;
+        }
+        .btn-pointer:hover { opacity: 0.9; }
+        .btn-pointer:active { transform: scale(0.98); }
+        .btn-pointer:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .alert {
+            padding: 0.9rem 1rem;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 700;
+            margin-top: 1rem;
+        }
+        .alert-success { background: var(--green-light); color: var(--green); }
+        .alert-error { background: var(--red-light); color: var(--red); }
+        .alert-warning { background: #fef9e7; color: #f39c12; }
+    </style>
+</head>
+<body>
+
+    <div class="logo">
+        <div class="logo-icon">📋</div>
+        <span class="logo-text">Présence App</span>
+    </div>
+
+    <div class="card">
+        <div class="greeting">Bonjour, {{ request.user.first_name }} 👋</div>
+        <div class="subtitle">Validez votre présence</div>
+
+        <div class="gps-status" id="gps-status">
+            <div class="gps-dot"></div>
+            Localisation en cours...
+        </div>
+
+        <button class="btn-pointer" id="btn-pointer" onclick="pointer()" disabled>
+            Valider mon pointage
+        </button>
+
+        <div id="message"></div>
+    </div>
+
+<script>
+let userLat = null;
+let userLng = null;
+
+window.onload = function() {
+    const statusDiv = document.getElementById('gps-status');
+    const btn = document.getElementById('btn-pointer');
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(pos) {
+                userLat = pos.coords.latitude;
+                userLng = pos.coords.longitude;
+                statusDiv.innerHTML = `<span style="color:var(--green)">✓ Localisation obtenue</span>`;
+                statusDiv.style.background = 'var(--green-light)';
+                btn.disabled = false;
+            },
+            function(err) {
+                statusDiv.innerHTML = `❌ GPS refusé — Activez la localisation pour pointer`;
+                statusDiv.style.background = 'var(--red-light)';
+                statusDiv.style.color = 'var(--red)';
+                btn.disabled = true;
+                document.getElementById('message').innerHTML = `
+                    <div class="alert alert-error">
+                        Vous devez autoriser la localisation pour valider votre pointage.
+                    </div>`;
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    } else {
+        statusDiv.innerHTML = `❌ GPS non supporté par votre navigateur`;
+        statusDiv.style.background = 'var(--red-light)';
+        statusDiv.style.color = 'var(--red)';
+        btn.disabled = true;
+    }
+};
+
+function pointer() {
+    const btn = document.getElementById('btn-pointer');
+
+    if (!userLat || !userLng) {
+        document.getElementById('message').innerHTML = `
+            <div class="alert alert-error">❌ Localisation non disponible. Activez le GPS.</div>`;
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'En cours...';
+    envoyerPointage(userLat, userLng);
+}
+
+function envoyerPointage(lat, lng) {
+    fetch("{% url 'attendance:process_scan' %}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: `token={{ token }}&latitude=${lat}&longitude=${lng}`
+    })
+    .then(r => r.json())
+    .then(data => {
+        const div = document.getElementById('message');
+        const btn = document.getElementById('btn-pointer');
+        if (data.success) {
+            div.innerHTML = `<div class="alert alert-success">✅ ${data.message}</div>`;
+            btn.style.display = 'none';
+            document.getElementById('gps-status').style.display = 'none';
+        } else {
+            div.innerHTML = `<div class="alert alert-error">❌ ${data.error}</div>`;
+            btn.disabled = false;
+            btn.textContent = 'Réessayer';
+        }
+    })
+    .catch(() => {
+        document.getElementById('message').innerHTML = `
+            <div class="alert alert-error">❌ Erreur de connexion.</div>`;
+        const btn = document.getElementById('btn-pointer');
+        btn.disabled = false;
+        btn.textContent = 'Réessayer';
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exports — Présence App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #f0f2f5; --surface: #ffffff; --border: #e2e8f0; --primary: #3b9ede; --primary-light: #e8f4fd; --text: #2d3748; --muted: #718096; --shadow: 0 2px 8px rgba(0,0,0,0.07); }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: var(--text); font-family: 'Nunito', sans-serif; }
+        nav { background: var(--primary); padding: 0 2rem; height: 60px; display: flex; align-items: center; justify-content: space-between; }
+        .nav-brand { font-size: 1.2rem; font-weight: 800; color: white; }
+        .container { max-width: 700px; margin: 2rem auto; padding: 0 1.5rem; }
+        h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 0.3rem; }
+        p { color: var(--muted); font-size: 0.875rem; margin-bottom: 1.5rem; }
+        .card { background: white; border-radius: 12px; box-shadow: var(--shadow); padding: 1.5rem; margin-bottom: 1rem; }
+        .card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; }
+        .form-row { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; }
+        label { font-size: 0.8rem; font-weight: 700; color: var(--muted); display: block; margin-bottom: 0.3rem; }
+        select { padding: 0.5rem 0.8rem; border-radius: 8px; border: 1.5px solid var(--border); font-family: 'Nunito', sans-serif; font-size: 0.875rem; background: white; }
+        .btn { padding: 0.55rem 1.2rem; border-radius: 8px; border: none; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.875rem; cursor: pointer; text-decoration: none; display: inline-block; transition: opacity 0.2s; }
+        .btn:hover { opacity: 0.85; }
+        .btn-excel { background: #27ae60; color: white; }
+        .btn-csv { background: var(--primary); color: white; }
+        .back { display: inline-block; margin-top: 1rem; color: var(--muted); text-decoration: none; font-size: 0.875rem; font-weight: 600; }
+        .back:hover { color: var(--primary); }
+    </style>
+</head>
+<body>
+<nav><div class="nav-brand">📋 Présence App</div></nav>
+<div class="container">
+    <h1>Export des données</h1>
+    <p>Télécharge les rapports de présence pour la paie</p>
+
+    <div class="card">
+        <h3>📊 Choisir la période</h3>
+        <div class="form-row">
+            <div>
+                <label>Mois</label>
+                <select id="mois">
+                    <option value="1">Janvier</option>
+                    <option value="2">Février</option>
+                    <option value="3">Mars</option>
+                    <option value="4">Avril</option>
+                    <option value="5">Mai</option>
+                    <option value="6">Juin</option>
+                    <option value="7">Juillet</option>
+                    <option value="8">Août</option>
+                    <option value="9">Septembre</option>
+                    <option value="10">Octobre</option>
+                    <option value="11">Novembre</option>
+                    <option value="12">Décembre</option>
+                </select>
+            </div>
+            <div>
+                <label>Année</label>
+                <select id="annee">
+                    <option>2025</option>
+                    <option selected>2026</option>
+                    <option>2027</option>
+                </select>
+            </div>
+            <a id="btn-excel" href="#" class="btn btn-excel" onclick="telecharger('excel')">⬇ Excel</a>
+            <a id="btn-csv" href="#" class="btn btn-csv" onclick="telecharger('csv')">⬇ CSV</a>
+        </div>
+    </div>
+
+    <a href="{% url 'dashboard:index' %}" class="back">← Retour au dashboard</a>
+</div>
+
+<script>
+function telecharger(type) {
+    const mois = document.getElementById('mois').value;
+    const annee = document.getElementById('annee').value;
+    window.location.href = `/reports/export/${type}/?mois=${mois}&annee=${annee}`;
+}
+</script>
+</body>
+</html>

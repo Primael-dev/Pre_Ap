@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demande de congé — Présence App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --primary: #3b9ede;
+            --primary-light: #e8f4fd;
+            --green: #27ae60;
+            --green-light: #eafaf1;
+            --red: #e74c3c;
+            --red-light: #fdf0ef;
+            --text: #2d3748;
+            --muted: #718096;
+            --shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: var(--text); font-family: 'Nunito', sans-serif; min-height: 100vh; }
+
+        nav { background: var(--primary); padding: 0 2rem; height: 60px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(59,158,222,0.3); }
+        .nav-brand { font-size: 1.2rem; font-weight: 800; color: white; }
+        .nav-right { display: flex; align-items: center; gap: 1rem; }
+        .avatar { width: 34px; height: 34px; border-radius: 50%; background: white; color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem; }
+        .user-name { color: white; font-size: 0.9rem; font-weight: 600; }
+        .btn-logout { padding: 0.35rem 1rem; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.5); background: transparent; color: white; font-size: 0.8rem; font-family: 'Nunito', sans-serif; text-decoration: none; transition: all 0.2s; }
+        .btn-logout:hover { background: rgba(255,255,255,0.15); }
+
+        .container { max-width: 650px; margin: 2rem auto; padding: 0 1.5rem; }
+
+        .page-header { margin-bottom: 1.5rem; }
+        .page-header h1 { font-size: 1.5rem; font-weight: 800; color: var(--text); }
+        .page-header p { color: var(--muted); font-size: 0.875rem; margin-top: 0.2rem; }
+
+        .card { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+        .card-header { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 0.95rem; background: #fafbfc; }
+        .card-body { padding: 1.5rem; }
+
+        .form-group { margin-bottom: 1.2rem; }
+        label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.4rem; }
+
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.65rem 0.9rem;
+            border-radius: 8px;
+            border: 1.5px solid var(--border);
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text);
+            background: white;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        input[type="date"]:focus,
+        select:focus,
+        textarea:focus { border-color: var(--primary); }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 0.65rem 0.9rem;
+            border-radius: 8px;
+            border: 1.5px dashed var(--border);
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.875rem;
+            color: var(--muted);
+            background: #fafbfc;
+            cursor: pointer;
+        }
+
+        textarea { resize: vertical; min-height: 90px; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+        .btn-group { display: flex; gap: 0.8rem; margin-top: 1.5rem; }
+
+        .btn {
+            flex: 1;
+            padding: 0.7rem 1rem;
+            border-radius: 8px;
+            border: none;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.85; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-secondary { background: var(--bg); color: var(--muted); border: 1.5px solid var(--border); }
+
+        .alert { padding: 0.8rem 1.2rem; border-radius: 8px; margin-bottom: 1rem; font-weight: 600; font-size: 0.875rem; }
+        .alert-success { background: var(--green-light); color: var(--green); }
+        .alert-error { background: var(--red-light); color: var(--red); }
+
+        .type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+        .type-option input { display: none; }
+        .type-option label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.8rem;
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: none;
+            letter-spacing: 0;
+            transition: all 0.2s;
+            background: white;
+        }
+        .type-option input:checked + label {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        .type-icon { font-size: 1.4rem; }
+
+        @media (max-width: 600px) {
+            .form-row { grid-template-columns: 1fr; }
+            .btn-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-brand">📋 Présence App</div>
+    <div class="nav-right">
+        <div class="avatar">{{ request.user.first_name|first }}{{ request.user.last_name|first }}</div>
+        <span class="user-name">{{ request.user.get_full_name }}</span>
+        <a href="{% url 'accounts:logout' %}" class="btn-logout">Déconnexion</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="page-header">
+        <h1>Nouvelle demande</h1>
+        <p>Remplissez le formulaire pour soumettre votre demande</p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card">
+        <div class="card-header">📝 Formulaire de demande</div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label>Type de demande</label>
+                    <div class="type-grid">
+                        <div class="type-option">
+                            <input type="radio" name="type" id="conge" value="conge" checked>
+                            <label for="conge">
+                                <span class="type-icon">🏖️</span>
+                                Congé
+                            </label>
+                        </div>
+                        <div class="type-option">
+                            <input type="radio" name="type" id="absence" value="absence">
+                            <label for="absence">
+                                <span class="type-icon">📋</span>
+                                Absence
+                            </label>
+                        </div>
+                        <div class="type-option">
+                            <input type="radio" name="type" id="maladie" value="maladie">
+                            <label for="maladie">
+                                <span class="type-icon">🏥</span>
+                                Maladie
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date début</label>
+                        <input type="date" name="start_date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date fin</label>
+                        <input type="date" name="end_date" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Motif</label>
+                    <textarea name="reason" placeholder="Décrivez brièvement le motif de votre demande..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Justificatif (optionnel)</label>
+                    <input type="file" name="justificatif">
+                </div>
+
+                <div class="btn-group">
+                    <a href="{% url 'dashboard:index' %}" class="btn btn-secondary">← Annuler</a>
+                    <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

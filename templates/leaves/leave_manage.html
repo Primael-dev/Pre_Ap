@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des congés — Présence App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --primary: #3b9ede;
+            --primary-light: #e8f4fd;
+            --green: #27ae60;
+            --green-light: #eafaf1;
+            --red: #e74c3c;
+            --red-light: #fdf0ef;
+            --yellow: #f39c12;
+            --yellow-light: #fef9e7;
+            --text: #2d3748;
+            --muted: #718096;
+            --shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: var(--text); font-family: 'Nunito', sans-serif; min-height: 100vh; }
+
+        nav { background: var(--primary); padding: 0 2rem; height: 60px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(59,158,222,0.3); }
+        .nav-brand { font-size: 1.2rem; font-weight: 800; color: white; }
+        .nav-right { display: flex; align-items: center; gap: 1rem; }
+        .avatar { width: 34px; height: 34px; border-radius: 50%; background: white; color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem; }
+        .user-name { color: white; font-size: 0.9rem; font-weight: 600; }
+        .btn-logout { padding: 0.35rem 1rem; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.5); background: transparent; color: white; font-size: 0.8rem; font-family: 'Nunito', sans-serif; text-decoration: none; transition: all 0.2s; }
+        .btn-logout:hover { background: rgba(255,255,255,0.15); }
+
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
+
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .page-header h1 { font-size: 1.5rem; font-weight: 800; }
+        .page-header p { color: var(--muted); font-size: 0.875rem; margin-top: 0.2rem; }
+
+        .card { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 1rem; }
+
+        .alert { padding: 0.8rem 1.2rem; border-radius: 8px; margin-bottom: 1rem; font-weight: 600; font-size: 0.875rem; }
+        .alert-success { background: var(--green-light); color: var(--green); }
+        .alert-error { background: var(--red-light); color: var(--red); }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { padding: 0.7rem 1.2rem; text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: #fafbfc; border-bottom: 1px solid var(--border); }
+        td { padding: 0.9rem 1.2rem; font-size: 0.875rem; border-bottom: 1px solid var(--border); font-weight: 500; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f7fafd; }
+
+        .badge { padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+        .badge-pending { background: var(--yellow-light); color: var(--yellow); }
+        .badge-approved { background: var(--green-light); color: var(--green); }
+        .badge-rejected { background: var(--red-light); color: var(--red); }
+
+        .employee-info { display: flex; align-items: center; gap: 0.6rem; }
+        .employee-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.7rem; flex-shrink: 0; }
+
+        .action-form { display: flex; gap: 0.4rem; }
+        .btn-approve { padding: 0.35rem 0.8rem; border-radius: 7px; border: none; background: var(--green-light); color: var(--green); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: all 0.2s; }
+        .btn-approve:hover { background: var(--green); color: white; }
+        .btn-reject { padding: 0.35rem 0.8rem; border-radius: 7px; border: none; background: var(--red-light); color: var(--red); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: all 0.2s; }
+        .btn-reject:hover { background: var(--red); color: white; }
+
+        .empty-state { text-align: center; color: var(--muted); padding: 3rem; font-size: 0.875rem; }
+        .empty-state-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+
+        .back { display: inline-block; margin-top: 0.5rem; color: var(--muted); text-decoration: none; font-size: 0.875rem; font-weight: 600; }
+        .back:hover { color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-brand">📋 Présence App</div>
+    <div class="nav-right">
+        <div class="avatar">{{ request.user.first_name|first }}{{ request.user.last_name|first }}</div>
+        <span class="user-name">{{ request.user.get_full_name }}</span>
+        <a href="{% url 'accounts:logout' %}" class="btn-logout">Déconnexion</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="page-header">
+        <div>
+            <h1>Gestion des congés</h1>
+            <p>Approuvez ou refusez les demandes des employés</p>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Employé</th>
+                    <th>Type</th>
+                    <th>Du</th>
+                    <th>Au</th>
+                    <th>Motif</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for leave in leaves %}
+                <tr>
+                    <td>
+                        <div class="employee-info">
+                            <div class="employee-avatar">
+                                {{ leave.employee.first_name|first }}{{ leave.employee.last_name|first }}
+                            </div>
+                            {{ leave.employee.get_full_name }}
+                        </div>
+                    </td>
+                    <td>
+                        {% if leave.type == 'conge' %}🏖️
+                        {% elif leave.type == 'absence' %}📋
+                        {% else %}🏥{% endif %}
+                        {{ leave.get_type_display }}
+                    </td>
+                    <td>{{ leave.start_date }}</td>
+                    <td>{{ leave.end_date }}</td>
+                    <td style="color: var(--muted);">{{ leave.reason|truncatechars:25 }}</td>
+                    <td>
+                        {% if leave.status == 'pending' %}
+                            <span class="badge badge-pending">En attente</span>
+                        {% elif leave.status == 'approved' %}
+                            <span class="badge badge-approved">Approuvé</span>
+                        {% else %}
+                            <span class="badge badge-rejected">Refusé</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if leave.status == 'pending' %}
+                        <form method="post" action="{% url 'leaves:validate' leave.pk %}" class="action-form">
+                            {% csrf_token %}
+                            <button name="action" value="approve" class="btn-approve">✓ Approuver</button>
+                            <button name="action" value="reject" class="btn-reject">✗ Refuser</button>
+                        </form>
+                        {% else %}
+                            <span style="color: var(--muted); font-size: 0.8rem;">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            Aucune demande pour le moment
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{% url 'dashboard:index' %}" class="back">← Retour au dashboard</a>
+
+</div>
+</body>
+</html>

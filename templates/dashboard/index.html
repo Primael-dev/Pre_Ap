@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Présence App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --primary: #3b9ede;
+            --primary-light: #e8f4fd;
+            --green: #27ae60;
+            --green-light: #eafaf1;
+            --red: #e74c3c;
+            --red-light: #fdf0ef;
+            --yellow: #f39c12;
+            --yellow-light: #fef9e7;
+            --text: #2d3748;
+            --muted: #718096;
+            --shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: var(--text); font-family: 'Nunito', sans-serif; min-height: 100vh; }
+        nav { background: var(--primary); padding: 0 2rem; height: 60px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(59,158,222,0.3); }
+        .nav-brand { font-size: 1.2rem; font-weight: 800; color: white; display: flex; align-items: center; gap: 0.5rem; }
+        .nav-right { display: flex; align-items: center; gap: 1rem; }
+        .avatar { width: 34px; height: 34px; border-radius: 50%; background: white; color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem; }
+        .user-name { color: white; font-size: 0.9rem; font-weight: 600; }
+        .btn-logout { padding: 0.35rem 1rem; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.5); background: transparent; color: white; font-size: 0.8rem; font-family: 'Nunito', sans-serif; text-decoration: none; transition: all 0.2s; }
+        .btn-logout:hover { background: rgba(255,255,255,0.15); }
+        .container { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+        .page-header { margin-bottom: 1.5rem; }
+        .page-header h1 { font-size: 1.5rem; font-weight: 800; color: var(--text); }
+        .page-header p { color: var(--muted); font-size: 0.875rem; margin-top: 0.2rem; }
+        .alert { padding: 0.8rem 1.2rem; border-radius: 8px; margin-bottom: 1rem; font-weight: 600; font-size: 0.875rem; }
+        .alert-error { background: var(--red-light); color: var(--red); }
+        .alert-success { background: var(--green-light); color: var(--green); }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+        .stat-card { background: var(--surface); border-radius: 12px; padding: 1.2rem; box-shadow: var(--shadow); display: flex; align-items: center; gap: 1rem; border-left: 4px solid transparent; transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-2px); }
+        .stat-card.blue { border-left-color: var(--primary); }
+        .stat-card.green { border-left-color: var(--green); }
+        .stat-card.red { border-left-color: var(--red); }
+        .stat-card.yellow { border-left-color: var(--yellow); }
+        .stat-icon-box { width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+        .stat-card.blue .stat-icon-box { background: var(--primary-light); }
+        .stat-card.green .stat-icon-box { background: var(--green-light); }
+        .stat-card.red .stat-icon-box { background: var(--red-light); }
+        .stat-card.yellow .stat-icon-box { background: var(--yellow-light); }
+        .stat-value { font-size: 1.7rem; font-weight: 800; line-height: 1; }
+        .stat-card.blue .stat-value { color: var(--primary); }
+        .stat-card.green .stat-value { color: var(--green); }
+        .stat-card.red .stat-value { color: var(--red); }
+        .stat-card.yellow .stat-value { color: var(--yellow); }
+        .stat-label { color: var(--muted); font-size: 0.78rem; margin-top: 0.2rem; font-weight: 600; }
+        .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+        .card { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+        .card-header { padding: 0.9rem 1.2rem; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 0.9rem; color: var(--text); display: flex; justify-content: space-between; align-items: center; background: #fafbfc; }
+        .card-body { padding: 1.2rem; }
+        .pointage-row { display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 0; border-bottom: 1px solid var(--border); }
+        .pointage-row:last-child { border-bottom: none; }
+        .pointage-label { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot.green { background: var(--green); }
+        .dot.red { background: var(--red); }
+        .dot.grey { background: #cbd5e0; }
+        .pointage-time { font-size: 1.2rem; font-weight: 800; color: var(--text); }
+        .pointage-time.empty { font-size: 0.85rem; font-weight: 500; color: #cbd5e0; }
+        .actions-list { display: flex; flex-direction: column; gap: 0.5rem; }
+        .action-btn { display: flex; align-items: center; gap: 0.8rem; padding: 0.7rem 0.9rem; border-radius: 10px; border: 1.5px solid var(--border); background: white; color: var(--text); text-decoration: none; font-size: 0.875rem; font-weight: 600; font-family: 'Nunito', sans-serif; transition: all 0.15s; }
+        .action-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+        .action-icon { width: 30px; height: 30px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; background: var(--primary-light); }
+        table { width: 100%; border-collapse: collapse; }
+        th { padding: 0.7rem 1.2rem; text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: #fafbfc; border-bottom: 1px solid var(--border); }
+        td { padding: 0.85rem 1.2rem; font-size: 0.875rem; border-bottom: 1px solid var(--border); font-weight: 500; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f7fafd; }
+        .badge { padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+        .badge-pending { background: var(--yellow-light); color: var(--yellow); }
+        .badge-approved { background: var(--green-light); color: var(--green); }
+        .badge-rejected { background: var(--red-light); color: var(--red); }
+        .present-badge { font-size: 0.72rem; background: var(--green-light); color: var(--green); padding: 0.2rem 0.6rem; border-radius: 20px; font-weight: 700; }
+        .empty-state { text-align: center; color: var(--muted); padding: 2rem; font-size: 0.875rem; }
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .main-grid { grid-template-columns: 1fr; }
+            nav { padding: 0 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-brand">📋 Présence App</div>
+    <div class="nav-right">
+        <div class="avatar">{{ request.user.first_name|first }}{{ request.user.last_name|first }}</div>
+        <span class="user-name">{{ request.user.get_full_name }}</span>
+        <a href="{% url 'accounts:logout' %}" class="btn-logout">Déconnexion</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="page-header">
+        <h1>Bonjour, {{ request.user.first_name }} 👋</h1>
+        <p>{{ today }}</p>
+    </div>
+
+    {% if stats %}
+    <div class="stats-grid">
+        <div class="stat-card blue">
+            <div class="stat-icon-box">👥</div>
+            <div>
+                <div class="stat-value">{{ stats.total }}</div>
+                <div class="stat-label">Employés</div>
+            </div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon-box">✅</div>
+            <div>
+                <div class="stat-value">{{ stats.presents }}</div>
+                <div class="stat-label">Présents</div>
+            </div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-icon-box">⚠️</div>
+            <div>
+                <div class="stat-value">{{ stats.absents }}</div>
+                <div class="stat-label">Absents</div>
+            </div>
+        </div>
+        <div class="stat-card yellow">
+            <div class="stat-icon-box">📋</div>
+            <div>
+                <div class="stat-value">{{ demandes_en_attente }}</div>
+                <div class="stat-label">Congés en attente</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="main-grid">
+        <div class="card">
+            <div class="card-header">
+                Mon pointage aujourd'hui
+                {% if arrivee %}<span class="present-badge">✓ Présent</span>{% endif %}
+            </div>
+            <div class="card-body">
+                <div class="pointage-row">
+                    <div class="pointage-label">
+                        <div class="dot {% if arrivee %}green{% else %}grey{% endif %}"></div>
+                        Arrivée
+                    </div>
+                    {% if arrivee %}
+                        <div class="pointage-time">{{ arrivee.timestamp|time:"H:i" }}</div>
+                    {% else %}
+                        <div class="pointage-time empty">Non pointé</div>
+                    {% endif %}
+                </div>
+                <div class="pointage-row">
+                    <div class="pointage-label">
+                        <div class="dot {% if depart %}red{% else %}grey{% endif %}"></div>
+                        Départ
+                    </div>
+                    {% if depart %}
+                        <div class="pointage-time">{{ depart.timestamp|time:"H:i" }}</div>
+                    {% else %}
+                        <div class="pointage-time empty">Non pointé</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Actions rapides</div>
+            <div class="card-body">
+                <div class="actions-list">
+                    <a href="{% url 'leaves:create' %}" class="action-btn">
+                        <div class="action-icon">📝</div> Demander un congé
+                    </a>
+                    <a href="{% url 'leaves:list' %}" class="action-btn">
+                        <div class="action-icon">📋</div> Mes congés
+                    </a>
+                    <a href="{% url 'overtime:list' %}" class="action-btn">
+                        <div class="action-icon">⏱</div> Heures supplémentaires
+                    </a>
+                    {% if request.user.role == 'admin' or request.user.role == 'manager' %}
+                    <a href="{% url 'reports:index' %}" class="action-btn">
+                        <div class="action-icon">📊</div> Exports & Rapports
+                    </a>
+                    <a href="{% url 'attendance:qrcode_display' %}" class="action-btn">
+                        <div class="action-icon">🔲</div> QR Code du jour
+                    </a>
+                    {% endif %}
+                    {% if request.user.role == 'admin' %}
+                        <a href="{% url 'accounts:pending' %}" class="action-btn">
+                            <div class="action-icon">👤</div> Demandes d'inscription
+                            {% if pending_count %}<span style="background:var(--red);color:white;border-radius:20px;padding:0.1rem 0.5rem;font-size:0.7rem;margin-left:auto;">{{ pending_count }}</span>{% endif %}
+                        </a>
+                        <a href="{% url 'leaves:manage' %}" class="action-btn">
+                        <div class="action-icon">✅</div> Gérer les congés
+                    </a>
+                   
+                    <a href="{% url 'accounts:user_list' %}" class="action-btn">
+                        <div class="action-icon">👥</div> Gérer les employés
+                    </a>
+
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Mes dernières demandes</div>
+        <table>
+            <thead>
+                <tr><th>Type</th><th>Du</th><th>Au</th><th>Statut</th></tr>
+            </thead>
+            <tbody>
+                {% for leave in mes_conges %}
+                <tr>
+                    <td>{{ leave.get_type_display }}</td>
+                    <td>{{ leave.start_date }}</td>
+                    <td>{{ leave.end_date }}</td>
+                    <td>
+                        {% if leave.status == 'pending' %}<span class="badge badge-pending">En attente</span>
+                        {% elif leave.status == 'approved' %}<span class="badge badge-approved">Approuvé</span>
+                        {% else %}<span class="badge badge-rejected">Refusé</span>{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="empty-state">— Aucune demande —</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>
